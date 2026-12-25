@@ -7,7 +7,7 @@
 (() => {
   "use strict";
 
-  const API_BASE = "http://127.0.0.1:8000";
+  const API_BASE = "https://orbitroute.onrender.com";
   const EARTH_RADIUS_KM = 6371.0;
 
   // Exact ground station coordinates matching backend app.py
