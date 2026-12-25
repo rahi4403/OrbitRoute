@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORBITROUTE — Operational Orbital Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Michroma&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/globe.gl@2.35.1/dist/globe.gl.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <!-- Subtle ambient grid overlay -->
+  <div class="ambient-noise" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-nav">
+    <button class="brand" type="button" data-tab-target="overview" aria-label="Go to OrbitRoute Overview">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="14" cy="14" r="4.2" stroke="currentColor" stroke-width="1.4" />
+          <ellipse cx="14" cy="14" rx="11.5" ry="5.2" transform="rotate(-28 14 14)" stroke="currentColor"
+            stroke-width="1.2" opacity="0.9" />
+          <circle cx="22.8" cy="9.2" r="1.8" fill="currentColor" />
+        </svg>
+      </span>
+      <span class="brand-text">ORBITROUTE</span>
+    </button>
+
+    <nav class="nav-tabs" aria-label="Primary Navigation">
+      <button class="nav-tab is-active" type="button" data-tab="overview">
+        <span class="tab-dot"></span>OVERVIEW
+      </button>
+      <button class="nav-tab" type="button" data-tab="router">
+        <span class="tab-dot"></span>LIVE ROUTER
+      </button>
+      <button class="nav-tab" type="button" data-tab="telemetry">
+        <span class="tab-dot"></span>TELEMETRY
+      </button>
+      <button class="nav-tab" type="button" data-tab="benchmarks">
+        <span class="tab-dot"></span>BENCHMARKS
+      </button>
+    </nav>
+
+    <button class="nav-cta" type="button" data-tab-target="router">
+      <span>LAUNCH ROUTER</span>
+      <span class="cta-arrow" aria-hidden="true">→</span>
+    </button>
+  </header>
+
+  <main class="viewport">
+    <!-- ==================== TAB 1: OVERVIEW ==================== -->
+    <section id="tab-overview" class="tab-panel is-active" aria-labelledby="overview-headline">
+      <!-- Hero Visual Band (ORVION reference aesthetic) -->
+      <div class="hero-stage">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="hero-vignette" aria-hidden="true"></div>
+
+        <!-- Giant Chrome Wordmark -->
+        <div class="hero-wordmark-wrap" aria-hidden="true">
+          <div class="hero-wordmark-primary">ORBITROUTE</div>
+          <div class="hero-wordmark-sub">Operational Orbital Intelligence</div>
+        </div>
+
+        <!-- Bottom Hero Bar -->
+        <div class="hero-footer">
+          <div class="hero-mission">
+            <span class="micro-label">LIVE TELEMETRY ENGINE</span>
+            <p class="hero-subtext">
+              Multi-constellation LEO satellite routing and energy-aware telemetry
+              powered by live CelesTrak OMM propagation.
+            </p>
+          </div>
+
+          <!-- Glassmorphic Bottom Stat Pills -->
+          <div class="hero-pills">
+            <div class="glass-pill">
+              <span class="pill-label">API STATUS</span>
+              <span class="pill-value" id="overview-api-badge">
+                <span class="status-dot is-checking" id="overview-api-dot"></span>
+                <span id="overview-api-text">CHECKING</span>
+              </span>
+            </div>
+            <div class="glass-pill">
+              <span class="pill-label">CONSTELLATIONS</span>
+              <span class="pill-value">4 <span class="pill-dim">STARLINK · ONEWEB · STATIONS · GPS</span></span>
+            </div>
+            <div class="glass-pill">
+              <span class="pill-label">GROUND STATIONS</span>
+              <span class="pill-value">5 <span class="pill-dim">GLOBAL CITIES</span></span>
+            </div>
+            <button class="hero-action-btn corner-box" type="button" data-tab-target="router">
+              open live router →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Editorial Band (ORVION lower manifesto + numbered bento metrics) -->
+      <div class="editorial-band">
+        <div class="editorial-eyebrow">• orbital intelligence •</div>
+
+        <h1 id="overview-headline" class="editorial-headline">
+          Operational Orbital<br />
+          <span class="headline-indent">Intelligence</span>
+        </h1>
+
+        <div class="editorial-copy-grid">
+          <div class="editorial-copy-spacer"></div>
+          <div class="editorial-copy">
+            <p>
+              OrbitRoute models dynamic low-Earth-orbit constellations in real time using
+              CelesTrak OMM ephemerides and line-of-sight geometry. Rather than routing
+              solely along the shortest geodesic delay path, our solver balances propagation
+              latency against spacecraft sunlight state and battery reserve.
+            </p>
+            <p>
+              Explore live 3D multi-constellation graphs between five intercontinental
+              ground stations, inspect hop-by-hop eclipse exposure, and validate stability
+              across 90-minute multi-city benchmarks fetched straight from your local
+              FastAPI service.
+            </p>
+          </div>
+        </div>
+
+        <!-- Signature 01–04 Bento Metrics Grid -->
+        <div class="bento-metrics">
+          <article class="bento-card corner-box">
+            <span class="bento-index">01 / constellations supported</span>
+            <div class="bento-value">4</div>
+            <span class="bento-meta">Starlink · OneWeb · Stations · GPS</span>
+          </article>
+
+          <article class="bento-card corner-box">
+            <span class="bento-index">02 / connected snapshots</span>
+            <div class="bento-value" id="ov-connected-rate">—</div>
+            <span class="bento-meta" id="ov-connected-detail">Fetching /api/benchmark…</span>
+          </article>
+
+          <article class="bento-card corner-box">
+            <span class="bento-index">03 / avg weakest-link gain</span>
+            <div class="bento-value" id="ov-avg-bat-gain">—</div>
+            <span class="bento-meta" id="ov-bat-detail">Energy-aware vs baseline</span>
+          </article>
+
+          <article class="bento-card corner-box">
+            <span class="bento-index">04 / ground stations</span>
+            <div class="bento-value">5</div>
+            <span class="bento-meta">Kolkata · New York · London · Tokyo · Sydney</span>
+          </article>
+        </div>
+
+        <!-- Lower Atmospheric Horizon Visual Strip -->
+        <div class="horizon-strip">
+          <div class="horizon-overlay">
+            <div class="horizon-stat">
+              <span class="micro-label">LIVE ENDPOINT</span>
+              <span class="mono-code">http://127.0.0.1:8000</span>
+            </div>
+            <button class="ghost-pill-btn" type="button" data-tab-target="benchmarks">
+              <span>Inspect 90-Min Benchmarks</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LIVE ROUTER ==================== -->
+    <section id="tab-router" class="tab-panel" aria-labelledby="router-title">
+      <div class="panel-shell">
+        <div class="section-header">
+          <div>
+            <span class="micro-label">• tab 02 / orbital pathfinding •</span>
+            <h2 id="router-title" class="section-title">Live 3D Route Simulation</h2>
+          </div>
+          <div class="header-meta">
+            <span class="live-chip">
+              <span class="status-dot is-checking" id="router-api-dot"></span>
+              <span id="router-api-status">API CHECKING</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Minimal Control Bar -->
+        <form id="route-form" class="control-bar corner-box">
+          <div class="control-group control-group-constellations">
+            <span class="control-label">CONSTELLATIONS</span>
+            <div class="pill-toggle-group" id="constellation-pills" role="group" aria-label="Select constellations">
+              <button type="button" class="select-pill is-selected" data-constellation="starlink">starlink</button>
+              <button type="button" class="select-pill is-selected" data-constellation="oneweb">oneweb</button>
+              <button type="button" class="select-pill" data-constellation="stations">stations</button>
+              <button type="button" class="select-pill" data-constellation="gps">gps</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="src-city">SOURCE CITY</label>
+            <select id="src-city" class="control-select">
+              <option value="Kolkata" selected>Kolkata</option>
+              <option value="New York">New York</option>
+              <option value="London">London</option>
+              <option value="Tokyo">Tokyo</option>
+              <option value="Sydney">Sydney</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="dst-city">DESTINATION CITY</label>
+            <select id="dst-city" class="control-select">
+              <option value="Kolkata">Kolkata</option>
+              <option value="New York" selected>New York</option>
+              <option value="London">London</option>
+              <option value="Tokyo">Tokyo</option>
+              <option value="Sydney">Sydney</option>
+            </select>
+          </div>
+
+          <div class="control-group control-group-slider">
+            <div class="slider-header">
+              <label class="control-label" for="energy-penalty">ENERGY PENALTY</label>
+              <span class="slider-value" id="energy-penalty-value">15</span>
+            </div>
+            <input id="energy-penalty" class="control-slider" type="range" min="0" max="50" step="1" value="15" />
+          </div>
+
+          <div class="control-group control-group-submit">
+            <button id="compute-route-btn" class="primary-pill-btn" type="submit">
+              <span id="compute-btn-label">Compute Live Route</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Compact Status Readout Strip -->
+        <div class="status-strip">
+          <div class="status-item corner-box">
+            <span class="status-k">TIMESTAMP UTC</span>
+            <span class="status-v" id="meta-timestamp">—</span>
+          </div>
+          <div class="status-item corner-box">
+            <span class="status-k">TOTAL SATELLITES</span>
+            <span class="status-v" id="meta-satellites">—</span>
+          </div>
+          <div class="status-item corner-box">
+            <span class="status-k">TOTAL LINKS</span>
+            <span class="status-v" id="meta-links">—</span>
+          </div>
+          <div class="status-item corner-box">
+            <span class="status-k">ROUTE STATUS</span>
+            <span class="status-v" id="meta-status">Awaiting query</span>
+          </div>
+        </div>
+
+        <!-- Simulated Failures Bar (Feature 4) -->
+        <div id="failures-bar-router" class="failures-bar is-hidden" aria-live="polite">
+          <div class="failures-left">
+            <span class="failures-label">SIMULATED FAILURES</span>
+            <div class="failures-pills" id="failures-pills-router"></div>
+          </div>
+          <button type="button" class="failures-reset-btn" id="failures-reset-router">Reset All</button>
+        </div>
+
+        <!-- Alert / Disconnected Banner -->
+        <div id="route-message" class="notice-banner is-hidden" role="status"></div>
+
+        <!-- 3D Globe.gl Earth Centerpiece -->
+        <div class="globe-stage corner-box">
+          <div class="globe-topbar">
+            <div class="globe-legend">
+              <span class="legend-item">
+                <span class="legend-line is-baseline"></span>Baseline Path (Latency)
+              </span>
+              <span class="legend-item">
+                <span class="legend-line is-energy"></span>Energy-Aware Path
+              </span>
+              <span class="legend-item">
+                <span class="legend-gs-dot"></span>Ground Stations
+              </span>
+              <span class="legend-item is-hidden" id="cloud-legend-item">
+                <span class="cloud-dot-key is-g"></span>≥70%
+                <span class="cloud-dot-key is-a"></span>40–69%
+                <span class="cloud-dot-key is-r"></span>&lt;40%
+                <span class="cloud-dot-key is-f"></span>Failed
+              </span>
+            </div>
+            <div class="globe-actions">
+              <label class="toggle-switch" for="cloud-toggle" title="Render full constellation cloud colored by battery health">
+                <input type="checkbox" id="cloud-toggle" />
+                <span class="toggle-track" aria-hidden="true">
+                  <span class="toggle-thumb"></span>
+                </span>
+                <span class="toggle-label">Show Constellation Cloud</span>
+                <span class="toggle-count is-hidden" id="cloud-count">0</span>
+              </label>
+              <button type="button" class="mini-ghost-btn" id="jump-telemetry-btn" data-tab-target="telemetry" disabled>
+                View Telemetry →
+              </button>
+            </div>
+          </div>
+
+          <div id="globe-container" class="globe-plot"></div>
+          <div id="globe-tooltip" class="globe-tooltip is-hidden" role="tooltip"></div>
+
+          <div class="globe-loader is-hidden" id="globe-loader" aria-live="polite">
+            <div class="loader-orbit"></div>
+            <span>Propagating live CelesTrak OMM positions…</span>
+          </div>
+
+          <!-- 90-Minute Orbital Time-Scrubber & Sun Readout (Features 2 & 3) -->
+          <div class="playback-bar">
+            <button type="button" class="play-pill-btn" id="time-play-btn" aria-label="Play 90-minute orbital playback">
+              <span id="time-play-icon" aria-hidden="true">▶</span>
+              <span id="time-play-label">PLAY</span>
+            </button>
+
+            <div class="scrubber-wrap">
+              <div class="scrubber-meta">
+                <label class="control-label" for="time-scrubber">ORBITAL TIME OFFSET</label>
+                <span class="scrubber-readout" id="time-offset-readout">+0m UTC offset</span>
+              </div>
+              <input id="time-scrubber" class="control-slider scrubber-slider" type="range" min="0" max="90" step="5" value="0" />
+              <div class="scrubber-ticks" aria-hidden="true">
+                <span>+0m</span>
+                <span>+15m</span>
+                <span>+30m</span>
+                <span>+45m</span>
+                <span>+60m</span>
+                <span>+75m</span>
+                <span>+90m</span>
+              </div>
+            </div>
+
+            <div class="sun-readout" id="sun-subpoint-readout" title="Real-time solar subpoint driving Earth day/night terminator">
+              <span class="sun-readout-label">☀ SUBSOLAR</span>
+              <span class="sun-readout-val" id="sun-coords">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TELEMETRY ==================== -->
+    <section id="tab-telemetry" class="tab-panel" aria-labelledby="telemetry-title">
+      <div class="panel-shell">
+        <div class="section-header">
+          <div>
+            <span class="micro-label">• tab 03 / route diagnostics •</span>
+            <h2 id="telemetry-title" class="section-title">Route Telemetry &amp; Hop Analysis</h2>
+          </div>
+          <div class="header-meta" id="telemetry-route-meta"></div>
+        </div>
+
+        <!-- Empty State (no route computed yet) -->
+        <div id="telemetry-empty" class="empty-state corner-box">
+          <div class="empty-icon" aria-hidden="true">◎</div>
+          <h3>No Live Route Computed Yet</h3>
+          <p>
+            Run the multi-constellation solver in <strong>Live Router</strong> to inspect
+            latency tradeoffs, weakest-link battery reserves, and hop-by-hop sunlight telemetry.
+          </p>
+          <button class="primary-pill-btn" type="button" data-tab-target="router">
+            <span>Go to Live Router</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <!-- Populated Telemetry Content -->
+        <div id="telemetry-content" class="is-hidden">
+          <!-- Simulated Failures Bar mirrored on Telemetry (Feature 4) -->
+          <div id="failures-bar-telemetry" class="failures-bar is-hidden" aria-live="polite">
+            <div class="failures-left">
+              <span class="failures-label">SIMULATED FAILURES</span>
+              <div class="failures-pills" id="failures-pills-telemetry"></div>
+            </div>
+            <button type="button" class="failures-reset-btn" id="failures-reset-telemetry">Reset All</button>
+          </div>
+
+          <!-- 4 Side-by-Side Comparison Cards -->
+          <div class="comparison-grid">
+            <article class="compare-card corner-box">
+              <div class="compare-head">
+                <span class="bento-index">01 / latency tradeoff</span>
+                <span class="delta-badge" id="cmp-latency-delta">—</span>
+              </div>
+              <div class="compare-pair">
+                <div class="pair-col">
+                  <span class="pair-label is-baseline">BASELINE</span>
+                  <span class="pair-num" id="cmp-lat-base">—</span>
+                </div>
+                <div class="pair-divider">vs</div>
+                <div class="pair-col">
+                  <span class="pair-label is-energy">ENERGY-AWARE</span>
+                  <span class="pair-num" id="cmp-lat-energy">—</span>
+                </div>
+              </div>
+              <div class="compare-bars">
+                <div class="bar-track">
+                  <div class="bar-fill is-baseline" id="bar-lat-base"></div>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill is-energy" id="bar-lat-energy"></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="compare-card corner-box">
+              <div class="compare-head">
+                <span class="bento-index">02 / weakest-link battery</span>
+                <span class="delta-badge is-positive" id="cmp-minbat-delta">—</span>
+              </div>
+              <div class="compare-pair">
+                <div class="pair-col">
+                  <span class="pair-label is-baseline">BASELINE</span>
+                  <span class="pair-num" id="cmp-minbat-base">—</span>
+                </div>
+                <div class="pair-divider">vs</div>
+                <div class="pair-col">
+                  <span class="pair-label is-energy">ENERGY-AWARE</span>
+                  <span class="pair-num" id="cmp-minbat-energy">—</span>
+                </div>
+              </div>
+              <div class="compare-bars">
+                <div class="bar-track">
+                  <div class="bar-fill is-baseline" id="bar-minbat-base"></div>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill is-energy" id="bar-minbat-energy"></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="compare-card corner-box">
+              <div class="compare-head">
+                <span class="bento-index">03 / average path battery</span>
+                <span class="delta-badge is-positive" id="cmp-avgbat-delta">—</span>
+              </div>
+              <div class="compare-pair">
+                <div class="pair-col">
+                  <span class="pair-label is-baseline">BASELINE</span>
+                  <span class="pair-num" id="cmp-avgbat-base">—</span>
+                </div>
+                <div class="pair-divider">vs</div>
+                <div class="pair-col">
+                  <span class="pair-label is-energy">ENERGY-AWARE</span>
+                  <span class="pair-num" id="cmp-avgbat-energy">—</span>
+                </div>
+              </div>
+              <div class="compare-bars">
+                <div class="bar-track">
+                  <div class="bar-fill is-baseline" id="bar-avgbat-base"></div>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill is-energy" id="bar-avgbat-energy"></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="compare-card corner-box">
+              <div class="compare-head">
+                <span class="bento-index">04 / hop count</span>
+                <span class="delta-badge" id="cmp-hops-delta">—</span>
+              </div>
+              <div class="compare-pair">
+                <div class="pair-col">
+                  <span class="pair-label is-baseline">BASELINE</span>
+                  <span class="pair-num" id="cmp-hops-base">—</span>
+                </div>
+                <div class="pair-divider">vs</div>
+                <div class="pair-col">
+                  <span class="pair-label is-energy">ENERGY-AWARE</span>
+                  <span class="pair-num" id="cmp-hops-energy">—</span>
+                </div>
+              </div>
+              <div class="compare-bars">
+                <div class="bar-track">
+                  <div class="bar-fill is-baseline" id="bar-hops-base"></div>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill is-energy" id="bar-hops-energy"></div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Two Hop-by-Hop Timelines -->
+          <div class="timelines-grid">
+            <div class="timeline-card corner-box">
+              <div class="timeline-header">
+                <div class="timeline-title-wrap">
+                  <span class="legend-line is-baseline"></span>
+                  <h3>Baseline Path Timeline</h3>
+                </div>
+                <span class="timeline-sub" id="timeline-base-summary">—</span>
+              </div>
+              <div class="hop-timeline" id="timeline-baseline"></div>
+            </div>
+
+            <div class="timeline-card corner-box">
+              <div class="timeline-header">
+                <div class="timeline-title-wrap">
+                  <span class="legend-line is-energy"></span>
+                  <h3>Energy-Aware Path Timeline</h3>
+                </div>
+                <span class="timeline-sub" id="timeline-energy-summary">—</span>
+              </div>
+              <div class="hop-timeline" id="timeline-energy"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: BENCHMARKS ==================== -->
+    <section id="tab-benchmarks" class="tab-panel" aria-labelledby="benchmarks-title">
+      <div class="panel-shell">
+        <div class="section-header">
+          <div>
+            <span class="micro-label">• tab 04 / 90-minute validation •</span>
+            <h2 id="benchmarks-title" class="section-title">Multi-City Benchmark Results</h2>
+          </div>
+          <div class="header-meta">
+            <button type="button" class="mini-ghost-btn" id="download-csv-btn" disabled>↓ Download CSV</button>
+            <button type="button" class="mini-ghost-btn" id="refresh-benchmarks-btn">↻ Refresh Data</button>
+          </div>
+        </div>
+
+        <div id="benchmark-error" class="notice-banner is-hidden" role="alert"></div>
+
+        <!-- Summary Cards (computed dynamically from /api/benchmark) -->
+        <div class="benchmark-summary-grid">
+          <article class="bento-card corner-box">
+            <span class="bento-index">01 / connected snapshots</span>
+            <div class="bento-value" id="bm-connected">—</div>
+            <span class="bento-meta" id="bm-connected-pct">Fetching live records…</span>
+          </article>
+
+          <article class="bento-card corner-box">
+            <span class="bento-index">02 / avg latency overhead</span>
+            <div class="bento-value" id="bm-avg-overhead">—</div>
+            <span class="bento-meta">Energy-aware minus baseline</span>
+          </article>
+
+          <article class="bento-card corner-box">
+            <span class="bento-index">03 / avg weakest-link gain</span>
+            <div class="bento-value" id="bm-avg-gain">—</div>
+            <span class="bento-meta">Minimum node battery uplift</span>
+          </article>
+
+          <article class="bento-card corner-box">
+            <span class="bento-index">04 / total records</span>
+            <div class="bento-value" id="bm-total-records">—</div>
+            <span class="bento-meta" id="bm-corridors-count">Corridors analyzed</span>
+          </article>
+        </div>
+
+        <!-- Per-Corridor Gain Breakdown -->
+        <div class="corridor-grid" id="corridor-breakdown"></div>
+
+        <!-- Pareto Tradeoff Scatter Plot (Feature 5) -->
+        <div class="pareto-card corner-box">
+          <div class="pareto-header">
+            <div>
+              <span class="control-label">PARETO FRONTIER ANALYSIS</span>
+              <h3 class="pareto-title">Latency Overhead vs. Weakest-Link Battery Gain</h3>
+            </div>
+            <div class="pareto-legend">
+              <span class="pareto-legend-item"><span class="pareto-dot is-kny"></span>Kolkata → New York</span>
+              <span class="pareto-legend-item"><span class="pareto-dot is-lt"></span>London → Tokyo</span>
+              <span class="pareto-legend-item"><span class="pareto-dot is-sny"></span>Sydney → New York</span>
+            </div>
+          </div>
+          <div class="pareto-canvas-wrap">
+            <canvas id="pareto-chart" aria-label="Pareto tradeoff scatter plot of latency overhead vs battery gain"></canvas>
+          </div>
+        </div>
+
+        <!-- Filter Pills + Minimalist Dark Table -->
+        <div class="table-card corner-box">
+          <div class="table-toolbar">
+            <span class="control-label">FILTER CORRIDOR</span>
+            <div class="pill-toggle-group" id="corridor-filters"></div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Route</th>
+                  <th>Min</th>
+                  <th>Status</th>
+                  <th class="num">Base Lat (ms)</th>
+                  <th class="num">EA Lat (ms)</th>
+                  <th class="num">Overhead (ms)</th>
+                  <th class="num">Min Bat (B → EA)</th>
+                  <th class="num">Bat Gain</th>
+                  <th class="num">Avg Bat (B → EA)</th>
+                  <th class="num">Hops (B → EA)</th>
+                </tr>
+              </thead>
+              <tbody id="benchmark-tbody">
+                <tr>
+                  <td colspan="10" class="table-empty">Loading live benchmark records from backend…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="site-footer">
+    <div class="footer-brand">ORBITROUTE</div>
+    <div class="footer-links">
+      <button type="button" data-tab-target="overview">Overview</button>
+      <button type="button" data-tab-target="router">Live Router</button>
+      <button type="button" data-tab-target="telemetry">Telemetry</button>
+      <button type="button" data-tab-target="benchmarks">Benchmarks</button>
+    </div>
+    <div class="footer-meta">LIVE BACKEND · 127.0.0.1:8000</div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+
+</html>
